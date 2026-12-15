@@ -7,7 +7,7 @@ const CONFIG = {
   city: 'Noida',
   horizonDays: 2,               // how many days ahead a customer can book (0 = today)
   deliveryFee: 40,              // flat fee in rupees (placeholder)
-  defaultArea: 'Sector 62',
+  defaultArea: 'Sector 62',     // also the map centre until the customer shares a location (Starbucks, Sector 62)
   defaultAddress: 'B-214, Sector 62, Noida',
 
   /* ---- Meal slots ----
@@ -26,11 +26,20 @@ const CONFIG = {
   defaultClock: '15:00',
   clockPresets: [['09:00', '9:00 am'], ['15:00', '3:00 pm'], ['21:30', '9:30 pm'], ['real', 'Real time']],
 
-  /* ---- Delivery areas: rough x, y in km, used only to sort cooks by distance ---- */
+  /* ---- Delivery areas: approximate centre [lat, lng]. Used to sort cooks by distance
+     and as the "you are here" point on the map (the browser's own location is not
+     available inside this prototype). ---- */
   areas: {
-    'Sector 62': [0, 0], 'Sector 63': [1.2, -0.7], 'Sector 50': [-0.6, -3.6], 'Sector 52': [-1.5, -3.1],
-    'Sector 71': [2.5, -4.2], 'Sector 76': [3.6, -4.6], 'Indirapuram': [-8.4, 2.9], 'Vaishali': [-9.6, 1.2]
+    'Sector 62': [28.621488, 77.358160], 'Sector 63': [28.6200, 77.3790], 'Sector 50': [28.5740, 77.3650], 'Sector 52': [28.5810, 77.3600],
+    'Sector 71': [28.5910, 77.3840], 'Sector 76': [28.5860, 77.3910], 'Indirapuram': [28.6410, 77.3700], 'Vaishali': [28.6470, 77.3430]
   },
+
+  /* ---- Map ----
+     tileUrl: OpenStreetMap by default (light prototype use only, keep the attribution). Use a hosted tile
+       service for launch. If tiles cannot load (offline, or a page that blocks outside images) the map
+       falls back to a plain grid. null forces the grid. Moving to Google Maps later replaces map.js only.
+     rings: distance circles around "You", in km. */
+  map: { tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', minZoom: 11, maxZoom: 17, rings: [1, 2, 4] },
 
   /* ---- Copy ---- */
   starters: [

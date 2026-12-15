@@ -44,7 +44,7 @@ const KEY = 'jipbo-proto-v1';
 const fresh = () => ({
   clock: CONFIG.defaultClock, area: CONFIG.defaultArea, address: CONFIG.defaultAddress, forceLock: false,
   convo: [], slots: {}, orders: [], offers: [], threads: {}, nextId: 1,
-  cookView: null, joined: null, jf: { cuisines: [], meals: [] }, filter: { meal: null, diet: null },
+  cookView: null, loc: null, joined: null, jf: { cuisines: [], meals: [] }, filter: { meal: null, diet: null },
   seedCancel: {}, seedReady: {}
 });
 let S = load();
@@ -83,7 +83,21 @@ const slotLabel = s => `${CONFIG.meals[s.meal].label} ${OFF_WORD[s.off]}`;
 
 /* ===== 4. Cooks ===== */
 const cook = id => COOKS.find(c => c.id === id);
-const dist = (c, area = S.area) => { const a = CONFIG.areas[area], b = CONFIG.areas[c.area]; return Math.max(0.4, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+/* distance in km from the chosen delivery area's centre to the cook (straight line) */
+const origin = () => S.loc ? [S.loc.lat, S.loc.lng] : CONFIG.areas[S.area];   /* the customer's device location if shared, otherwise the chosen area */
+const youLabel = () => S.loc ? 'your location' : S.area;
+const dist = c => {
+  const [la, lo] = origin(), r = Math.PI / 180, dLa = (c.lat - la) * r, dLo = (c.lng - lo) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(la * r) * Math.cos(c.lat * r) * Math.sin(dLo / 2) ** 2;
+  return Math.max(0.3, 12742 * Math.asin(Math.sqrt(h)));
+};
+/* Images: paths come from data/cooks.json. If one fails to load, a drawn plate or initials stand in (error listener, section 11). */
+const heroImg = c => `<img src="${esc(c.photo)}" alt="${esc(c.kitchen)}" loading="lazy" decoding="async" data-fb="plate" data-cid="${c.id}">`;
+const avatarImg = (c, cls = 'av', withAlt = true) => `<img class="${cls}" src="${esc(c.avatar)}" alt="${withAlt ? esc(c.name) : ''}" decoding="async" data-fb="mono" data-cid="${c.id}">`;
+const dishImg = (c, m) => `<img src="${esc(m.photo)}" alt="" loading="lazy" decoding="async" data-fb="plate" data-cid="${c.id}">`;
+const initials = c => c.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+/* cook photo with the profile picture in the corner, used on every card */
+const cookPh = c => `<div class="ph">${heroImg(c)}${avatarImg(c, 'av', false)}</div>`;
 const fromPrice = c => Math.round(Math.min(...c.menu.map(m => m.price / m.serves)));
 const matchDiet = (c, d) => d === 'veg' ? c.diet === 'veg' : d === 'jain' ? c.tags.includes('Jain') : c.diet === 'nonveg';
 function search(sl) {
@@ -100,10 +114,10 @@ function plate(c) {
 }
 const areaSelect = () => `<select class="sel inline" data-bind="area" aria-label="Delivery area">${Object.keys(CONFIG.areas).map(a => `<option${a === S.area ? ' selected' : ''}>${a}</option>`).join('')}</select>`;
 function cookCard(c) {
-  return `<button type="button" class="ccard" data-act="cook" data-id="${c.id}"><div class="ph">${plate(c)}</div>
+  return `<button type="button" class="ccard" data-act="cook" data-id="${c.id}">${cookPh(c)}
     <h3><span>${esc(c.kitchen)}</span><span class="rate">${ic('star', 14)} ${c.rating}</span></h3>
     <p class="meta">${esc(c.cuisine)} · ${dist(c).toFixed(1)} km · ${c.area}</p>
-    <p class="meta">${c.meals.map(m => CONFIG.meals[m].label).join(', ')} · from ${inr(fromPrice(c))} a person</p></button>`;
+    <p class="meta">${c.meals.map(m => CONFIG.meals[m].label).join(', ')} · starting from ${inr(fromPrice(c))}</p></button>`;
 }
 
 /* ===== 5. Basil: understanding what the customer types (scripted for the prototype) ===== */
@@ -128,10 +142,12 @@ function parse(raw) {
   else if (/jain/.test(t)) s.diet = 'jain';
   else if (/\bveg(etarian)?\b|satvik|sattvik|pure veg/.test(t)) s.diet = 'veg';
   if (/punjabi|dal makhani|paneer|rajma|chole/.test(t)) s.cuisine = 'punjabi';
-  if (/south|tamil|idli|dosa|sambar|curd rice/.test(t)) s.cuisine = 'south';
+  if (/south|tamil|kerala|appam|idli|dosa|sambar|curd rice/.test(t)) s.cuisine = 'south';
   if (/biryani|awadhi|mughlai|kebab|korma/.test(t)) s.cuisine = 'biryani';
   if (/ghar ka|home ?style|dal.?roti|bihari|litti/.test(t)) s.cuisine = 'homestyle';
   if (/gujarati|thepla|khichdi|kadhi/.test(t)) s.cuisine = 'gujarati';
+  if (/bengali|machher|luchi|fish curry/.test(t)) s.cuisine = 'bengali';
+  if (/maharashtrian|misal|pithla|bhakri|puran poli/.test(t)) s.cuisine = 'maharashtrian';
   if (/healthy|salad|millet|quinoa|low oil|protein|\bdiet\b/.test(t)) s.cuisine = 'healthy';
   if (/\b(any|anything|no preference|doesn'?t matter)\b/.test(t)) p.clear = true;
   if (/different time|another time|change (the )?time|other day/.test(t)) p.resetWhen = true;
@@ -172,7 +188,7 @@ function askNext() {
 }
 function results() {
   const sl = S.slots, list = search(sl), dm = dayMs(sl.off), lbl = `${CONFIG.meals[sl.meal].label.toLowerCase()} ${relDay(dm)}`;
-  const bits = [sl.diet && ({ veg: 'pure veg', jain: 'Jain', nonveg: 'non-veg' }[sl.diet]), sl.cuisine && ({ punjabi: 'Punjabi', south: 'South Indian', biryani: 'biryani', homestyle: 'home style', gujarati: 'Gujarati', healthy: 'healthy' }[sl.cuisine])].filter(Boolean);
+  const bits = [sl.diet && ({ veg: 'pure veg', jain: 'Jain', nonveg: 'non-veg' }[sl.diet]), sl.cuisine && ({ punjabi: 'Punjabi', south: 'South Indian', biryani: 'biryani', homestyle: 'home style', gujarati: 'Gujarati', healthy: 'healthy', bengali: 'Bengali', maharashtrian: 'Maharashtrian', awadhi: 'Awadhi' }[sl.cuisine])].filter(Boolean);
   const filt = bits.length ? ` (${bits.join(', ')})` : '';
   if (!list.length) return [{ text: `No cook near ${S.area} can do ${lbl} for ${sl.people}${filt}.`, chips: ['Any food type', 'Different time'] }];
   return [{
@@ -186,7 +202,7 @@ function reply(text) {
   const p = parse(text), sl = S.slots;
   if (p.cookIntent) return [{ text: 'Lovely. Joining takes one short form. You set your own menu, prices and days.', link: { label: 'Join as a cook', href: '#cook-join' } }];
   if (p.areaBad) return [{ text: `For now I deliver in ${Object.keys(CONFIG.areas).join(', ')}. Which one is closest?`, chips: Object.keys(CONFIG.areas).slice(0, 5) }];
-  if (p.area) S.area = p.area;
+  if (p.area) { S.area = p.area; S.loc = null; }
   if (p.clear) { delete sl.diet; delete sl.cuisine; }
   if (p.resetWhen) { delete sl.meal; delete sl.off; }
   Object.assign(sl, p.slots);
@@ -200,17 +216,20 @@ function reply(text) {
 
 /* ===== 6. Chat ===== */
 let typing = false, startReply = null;
+const CHAT_HOOKS = [];   /* functions run after Basil answers, used by the chat + map home to update the map */
 function ensureIntro() {
   if (S.convo.length) return;
-  S.convo.push({ from: 'basil', text: `Hi, I'm Basil. Tell me what you'd like to eat, for when, and for how many. I'll find home cooks near ${S.area}.`, note: TIMING_NOTE(), chips: CONFIG.starters });
+  const split = cur === 'home-chat';
+  S.convo.push({ from: 'basil', text: `Hi, I'm Basil. Tell me what you'd like to eat, for when, and for how many. I'll find home cooks near ${S.area}.`, note: TIMING_NOTE(), chips: CONFIG.starters, ask: split ? 'loc' : null });
   save();
 }
 function msgHtml(m, i, isLast) {
   if (m.from === 'you') return `<div class="row you" data-i="${i}"><div class="bub you">${esc(m.text)}</div></div>`;
-  const cards = (m.cards || []).map(id => { const c = cook(id); return `<button type="button" class="mini" data-act="cook" data-id="${id}" data-mi="${i}"><div class="ph">${plate(c)}</div><div class="tx"><h4>${esc(c.kitchen)}</h4><span class="meta">${esc(c.cuisine)} · ${dist(c).toFixed(1)} km · ${ic('star', 12)} ${c.rating}</span><span class="meta">from ${inr(fromPrice(c))} a person</span></div></button>`; }).join('');
+  const cards = (m.cards || []).map(id => { const c = cook(id); return `<button type="button" class="mini" data-act="cook" data-id="${id}" data-mi="${i}">${cookPh(c)}<div class="tx"><h4>${esc(c.kitchen)}</h4><span class="meta">${esc(c.cuisine)} · ${dist(c).toFixed(1)} km · ${ic('star', 12)} ${c.rating}</span><span class="meta">starting from ${inr(fromPrice(c))}</span></div></button>`; }).join('');
   const chips = isLast && !typing && m.chips ? `<div class="replies">${m.chips.map(c => `<button type="button" class="chip" data-act="say" data-text="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : '';
+  const ask = m.ask === 'loc' && !S.loc ? `<div class="locask"><button type="button" class="btn sm" data-act="mv-locate">${ic('pin', 16)} Use my location</button><span class="meta">Or pick an area above. Until then the map is around ${esc(S.area)}.</span></div>` : '';
   const link = m.link ? `<a class="btn sm" href="${esc(m.link.href)}">${esc(m.link.label)}</a>` : '';
-  return `<div class="row" data-i="${i}"><span class="bav">${ic('leaf', 16)}</span><div class="bcol"><div class="bub">${esc(m.text)}${m.note ? `<span class="note">${esc(m.note)}</span>` : ''}${link}</div>${cards}${chips}</div></div>`;
+  return `<div class="row" data-i="${i}"><span class="bav">${ic('leaf', 16)}</span><div class="bcol"><div class="bub">${esc(m.text)}${m.note ? `<span class="note">${esc(m.note)}</span>` : ''}${link}</div>${ask}${cards}${chips}</div></div>`;
 }
 function renderMsgs(mode) {
   const el = $('#msgs'); if (!el) return;
@@ -218,8 +237,9 @@ function renderMsgs(mode) {
     (typing ? `<div class="row"><span class="bav">${ic('leaf', 16)}</span><div class="bub typing" aria-label="Basil is typing"><i></i><i></i><i></i></div></div>` : '');
   if (mode === 'init') { el.scrollTop = el.scrollHeight; return; }
   if (typeof mode === 'number') {
-    const row = el.querySelector(`[data-i="${mode}"]`);
-    if (row) el.scrollTo({ top: Math.min(row.offsetTop - 12, el.scrollHeight - el.clientHeight), behavior: 'smooth' });
+    /* keep the customer's own message in view: scroll to the message that triggered this reply, not to the reply itself */
+    const prev = S.convo[mode - 1], row = el.querySelector(`[data-i="${prev && prev.from === 'you' ? mode - 1 : mode}"]`);
+    if (row) el.scrollTo({ top: Math.max(0, el.scrollTop + row.getBoundingClientRect().top - el.getBoundingClientRect().top - 12), behavior: 'smooth' });
     return;
   }
   el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
@@ -230,7 +250,7 @@ function basilRespond(text) {
     typing = false;
     const first = S.convo.length;
     reply(text).forEach(m => S.convo.push(Object.assign({ from: 'basil' }, m)));
-    save(); renderMsgs(first);
+    save(); renderMsgs(first); CHAT_HOOKS.forEach(f => f());
   }, 650);
 }
 function userSend(text) {
@@ -272,8 +292,8 @@ function renderSheet(first) {
   let body = '', foot = '';
   if (SH.step === 'menu') {
     const items = c.menu.filter(m => m.meals.includes(SH.meal));
-    body = `<div class="ph">${plate(c)}</div><div class="pad">
-      <div><h2>${esc(c.kitchen)}</h2><p class="meta">${esc(c.name)} · ${esc(c.cuisine)} · ${c.area} · ${dist(c).toFixed(1)} km away</p></div>
+    body = `<div class="ph">${heroImg(c)}</div><div class="pad">
+      <div class="sheet-id">${avatarImg(c)}<div><h2>${esc(c.kitchen)}</h2><p class="meta">${esc(c.name)} · ${esc(c.cuisine)} · ${c.area} · ${dist(c).toFixed(1)} km away</p></div></div>
       <div class="badges"><span class="rate">${ic('star', 14)} ${c.rating}</span>${c.tags.map(t => `<span class="st ok">${t}</span>`).join('')}<span class="st">${ic('shield', 14)} Kitchen checked</span></div>
       <p>${esc(c.about)}</p>
       <div class="stack"><h3>When</h3>
@@ -283,7 +303,7 @@ function renderSheet(first) {
         <div class="item" style="border-top:0;padding:4px 0"><span><b>People</b><br><span class="meta">Quantities below adjust to match</span></span>
           <span class="stepper"><button type="button" data-act="sh-people" data-d="-1" aria-label="Fewer people"${SH.people <= 1 ? ' disabled' : ''}>${ic('minus', 16)}</button><output>${SH.people}</output><button type="button" data-act="sh-people" data-d="1" aria-label="More people"${SH.people >= c.cap ? ' disabled' : ''}>${ic('plus', 16)}</button></span></div>
       </div>
-      <div><h3>${CONFIG.meals[SH.meal].label} menu</h3>${items.map(m => `<div class="item"><div class="tx"><b>${esc(m.name)}</b><p class="meta">${esc(m.desc)}</p><p class="meta">${inr(m.price)}${m.serves > 1 ? ` · serves ${m.serves}` : ''}</p></div>
+      <div><h3>${CONFIG.meals[SH.meal].label} menu</h3>${items.map(m => `<div class="item"><div class="lead"><div class="thumb">${dishImg(c, m)}</div><div class="tx"><b>${esc(m.name)}</b><p class="meta">${esc(m.desc)}</p><p class="meta">${inr(m.price)}${m.serves > 1 ? ` · serves ${m.serves}` : ''}</p></div></div>
         <span class="stepper"><button type="button" data-act="sh-qty" data-i="${m.id}" data-d="-1" aria-label="Remove one ${esc(m.name)}"${!SH.qty[m.id] ? ' disabled' : ''}>${ic('minus', 16)}</button><output>${SH.qty[m.id] || 0}</output><button type="button" data-act="sh-qty" data-i="${m.id}" data-d="1" aria-label="Add one ${esc(m.name)}">${ic('plus', 16)}</button></span></div>`).join('')}</div></div>`;
     foot = `<div><strong>${inr(shSub())}</strong><p class="meta">${shCount()} item${shCount() === 1 ? '' : 's'} · delivery extra</p></div><button type="button" class="btn" data-act="sh-review"${open && shCount() ? '' : ' disabled'}>Review order</button>`;
   } else if (SH.step === 'review') {
@@ -340,6 +360,7 @@ function offerCard(f) {
 }
 
 /* ===== 9. Views ===== */
+const AFTER = {}, LEAVE = [];   /* hooks: AFTER[view] runs after a view is drawn, LEAVE functions run before leaving it (used by the map) */
 const VIEWS = { home: viewHome, cooks: viewCooks, chat: viewChat, orders: viewOrders, order: viewOrder, 'cook-join': viewCookJoin, cook: viewCook };
 let cur = 'home', curArg = null;
 
@@ -356,7 +377,7 @@ function viewHome() {
     <p class="trust">${ic('shield', 16)} Kitchens checked by the Jipbo team <span class="dot"></span> Delivering to ${areaSelect()}</p>
   </section>
   <div class="jump" id="jump"><div class="wrap"><a href="#" data-act="jump" data-to="sec-cooks" class="on">Cooks near you</a><a href="#" data-act="jump" data-to="sec-how">How it works</a><a href="#" data-act="jump" data-to="sec-timing">Order timings</a><a href="#" data-act="jump" data-to="sec-cook">Cook with Jipbo</a></div></div>
-  <section class="wrap sec" id="sec-cooks"><div class="row-between"><h2>Cooks near ${esc(S.area)}</h2><a class="link" href="#cooks">See all cooks</a></div>
+  <section class="wrap sec" id="sec-cooks"><div class="row-between"><h2>Cooks near ${esc(S.area)}</h2><span class="links"><a class="link" href="#cooks-map">View on map</a><a class="link" href="#cooks">See all cooks</a></span></div>
     <div class="grid">${near.map(cookCard).join('')}</div></section>
   <section class="wrap sec" id="sec-how"><h2>How Jipbo works</h2>
     <div class="how">
@@ -375,24 +396,25 @@ function viewCooks() {
   const f = S.filter;
   const list = COOKS.filter(c => (!f.meal || c.meals.includes(f.meal)) && (!f.diet || matchDiet(c, f.diet))).sort((a, b) => dist(a) - dist(b));
   const chip = (k, v, label) => `<button type="button" class="chip${f[k] === v ? ' on' : ''}" data-act="filter" data-k="${k}" data-v="${v}" aria-pressed="${f[k] === v}">${label}</button>`;
-  return `<section class="wrap sec top"><div class="row-between"><div><h1 class="h1">Find cooks</h1><p class="meta" style="margin-top:4px">Near ${areaSelect()}</p></div><a class="btn ghost" href="#chat">${ic('leaf', 18)} Ask Basil instead</a></div>
+  return `<section class="wrap sec top"><div class="row-between"><div><h1 class="h1">Find cooks</h1><p class="meta" style="margin-top:4px">Near ${areaSelect()}</p></div><span class="links"><a class="btn ghost" href="#cooks-map">${ic('pin', 18)} Map view</a><a class="btn ghost" href="#chat">${ic('leaf', 18)} Ask Basil instead</a></span></div>
     <div class="chips left" style="margin:0 0 24px">${MEAL_KEYS.map(k => chip('meal', k, CONFIG.meals[k].label)).join('')}${chip('diet', 'veg', 'Pure veg')}${chip('diet', 'jain', 'Jain')}${chip('diet', 'nonveg', 'Non-veg')}</div>
     ${list.length ? `<div class="grid">${list.map(cookCard).join('')}</div>` : `<p class="meta">No cooks match those filters. Clear one to see more.</p>`}</section>`;
 }
 
-function viewChat() {
+function viewChat() { return `<div class="wrap narrow">${chatInner()}</div>`; }
+function chatInner() {
   ensureIntro();
-  return `<div class="wrap narrow"><div class="chat">
+  return `<div class="chat">
     <div class="chat-top"><div class="who"><span class="bav">${ic('leaf', 16)}</span><div><strong>Basil</strong><span class="meta">Delivering to ${areaSelect()}</span></div></div><button type="button" class="btn ghost sm" data-act="newchat">New chat</button></div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <form class="composer" id="chat-form" autocomplete="off"><label class="sr" for="chat-in">Message Basil</label><input id="chat-in" placeholder="${esc(CONFIG.inChatPlaceholder)}" enterkeyhint="send"><button class="go" aria-label="Send">${ic('send')}</button></form>
-  </div></div>`;
+  </div>`;
 }
 
 const statusChip = o => o.cancelled ? '<span class="st bad">Cancelled</span>' : `<span class="st ${effStage(o) >= 4 ? 'ok' : 'acc'}">${CONFIG.stages[effStage(o)][0]}</span>`;
 function viewOrders() {
   const offers = S.offers.map(offerCard).join('');
-  const list = S.orders.map(o => { const c = cook(o.cookId); return `<a class="card ocard" href="#order-${o.id}"><div class="ph">${plate(c)}</div><div class="tx"><h3>${CONFIG.meals[o.meal].label} ${relDay(o.dateMs)}</h3><span class="meta">${esc(c.kitchen)} · ${o.people} people · ${inr(o.total)}</span><span>${statusChip(o)}</span></div></a>`; }).join('');
+  const list = S.orders.map(o => { const c = cook(o.cookId); return `<a class="card ocard" href="#order-${o.id}">${cookPh(c)}<div class="tx"><h3>${CONFIG.meals[o.meal].label} ${relDay(o.dateMs)}</h3><span class="meta">${esc(c.kitchen)} · ${o.people} people · ${inr(o.total)}</span><span>${statusChip(o)}</span></div></a>`; }).join('');
   return `<section class="wrap narrow sec top"><h1 class="h1" style="margin-bottom:20px">Orders</h1><div class="stack">${offers}${list || `<div class="card"><h3>No orders yet</h3><p class="meta" style="margin:4px 0 14px">Ask Basil for a meal and your orders will show up here.</p><a class="btn" href="#chat">Ask Basil</a></div>`}</div></section>`;
 }
 
@@ -497,10 +519,10 @@ function renderChrome() {
   const a = (...n) => n.includes(cur) ? ' aria-current="page"' : '', cnt = activeCount(), badge = cnt ? `<span class="badge">${cnt}</span>` : '';
   $('#hdr').innerHTML = `<div class="wrap"><a class="logo" href="#home" aria-label="Jipbo home">jipbo<b>.</b></a>
     <a class="basil-pill" href="#chat">${ic('leaf', 18)}<span>Ask Basil what you'd like to eat</span><span class="go sm">${ic('search', 16)}</span></a>
-    <nav class="nav" aria-label="Primary"><a href="#cooks"${a('cooks')}>Find cooks</a><a href="#cook-join"${a('cook-join')}>Become a cook</a><a href="#orders"${a('orders', 'order')}>Orders ${badge}</a><a href="#cook"${a('cook')}>Cook login</a></nav>
+    <nav class="nav" aria-label="Primary"><a href="#cooks"${a('cooks', 'cooks-map')}>Find cooks</a><a href="#cook-join"${a('cook-join')}>Become a cook</a><a href="#orders"${a('orders', 'order')}>Orders ${badge}</a><a href="#cook"${a('cook')}>Cook login</a></nav>
     <a class="mob-ask" href="#chat">${ic('leaf', 16)} Ask Basil</a></div>`;
   const tab = (h, i, l, ...n) => `<a class="tab" href="#${h}"${n.includes(cur) ? ' aria-current="page"' : ''}>${ic(i, 22)}<span>${l}</span>${h === 'orders' && cnt ? `<span class="badge">${cnt}</span>` : ''}</a>`;
-  $('#tabbar').innerHTML = tab('home', 'home', 'Explore', 'home') + tab('cooks', 'search', 'Cooks', 'cooks') + tab('chat', 'chat', 'Basil', 'chat') + tab('orders', 'bag', 'Orders', 'orders', 'order') + tab('cook-join', 'chef', 'Cook', 'cook-join', 'cook');
+  $('#tabbar').innerHTML = tab('home', 'home', 'Explore', 'home', 'home-chat') + tab('cooks', 'search', 'Cooks', 'cooks', 'cooks-map') + tab('chat', 'chat', 'Basil', 'chat') + tab('orders', 'bag', 'Orders', 'orders', 'order') + tab('cook-join', 'chef', 'Cook', 'cook-join', 'cook');
 }
 const PP = { open: false, tab: 'ctl' };
 function renderProto() {
@@ -508,7 +530,7 @@ function renderProto() {
   const list = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const ctl = `<div><h4>Demo clock</h4><p class="meta" style="margin-bottom:8px">Cut-offs depend on the time. Pick a time to see what is open.</p><div class="btns">${CONFIG.clockPresets.map(([v, l]) => `<button type="button" class="chip${S.clock === v ? ' on' : ''}" data-act="clock" data-v="${v}">${l}</button>`).join('')}</div></div>
     <div><h4>Move the order along</h4><div class="btns"><button type="button" class="btn ghost sm" data-act="ff">Jump to cut-off</button><button type="button" class="btn ghost sm" data-act="advance">Advance latest order</button><button type="button" class="btn ghost sm" data-act="cookcancel">Cook cancels latest order</button></div></div>
-    <div><h4>Switch view</h4><div class="btns"><a class="btn ghost sm" href="#home" data-act="proto">Customer</a><a class="btn ghost sm" href="#cook" data-act="proto">Cook's orders</a></div></div>
+    <div><h4>Switch view</h4><div class="btns"><a class="btn ghost sm" href="#home" data-act="proto">Customer</a><a class="btn ghost sm" href="#home-chat" data-act="proto">Chat + map home</a><a class="btn ghost sm" href="#cooks-map" data-act="proto">Cooks on map</a><a class="btn ghost sm" href="#cook" data-act="proto">Cook's orders</a></div></div>
     <div><button type="button" class="btn ghost sm" data-act="reset">Reset prototype</button><p class="meta" style="margin-top:8px">Sample data only. Nothing is sent or charged.</p></div>`;
   const notes = `<div><h4>Design decisions</h4>${list(NOTES.decisions)}</div><div><h4>Assumptions to confirm</h4>${list(NOTES.assumptions)}</div><div><h4>Open product questions</h4>${list(NOTES.open)}</div>`;
   el.innerHTML = `<div class="panel" role="dialog" aria-label="Prototype controls"><header><strong>Prototype</strong><button type="button" class="link" data-act="proto">Close</button></header>
@@ -524,10 +546,14 @@ function route() {
   if (h.startsWith('order-')) { name = 'order'; arg = h.slice(6); }
   if (!VIEWS[name]) name = 'home';
   closeSheet(); ocConfirm = null; dcConfirm = null;
+  LEAVE.forEach(f => f());
   cur = name; curArg = arg;
-  document.body.classList.toggle('in-chat', name === 'chat'); document.documentElement.classList.toggle('lock', name === 'chat');
+  const splitHome = name === 'home-chat';
+  document.body.classList.toggle('in-chat', name === 'chat' || splitHome); document.body.classList.toggle('in-map', name === 'cooks-map' || splitHome);
+  document.documentElement.classList.toggle('lock', name === 'chat' || name === 'cooks-map' || splitHome);
   $('#app').innerHTML = VIEWS[name](arg); renderChrome(); window.scrollTo(0, 0);
-  if (name === 'chat') {
+  if (AFTER[name]) AFTER[name]();
+  if (name === 'chat' || splitHome) {
     renderMsgs('init');
     if (matchMedia('(min-width:800px)').matches) $('#chat-in').focus();
     if (startReply) { const t = startReply; startReply = null; basilRespond(t); }
@@ -537,6 +563,8 @@ function route() {
 }
 function rerender() {
   if (cur === 'chat') return;
+  if (cur === 'cooks-map') { renderChrome(); refreshMapView(true); return; }
+  if (cur === 'home-chat') { renderChrome(); refreshSplit(true); return; }
   const y = window.scrollY; $('#app').innerHTML = VIEWS[cur](curArg); renderChrome(); window.scrollTo(0, y); onScroll();
 }
 function onScroll() {
@@ -554,7 +582,7 @@ document.addEventListener('click', e => {
   switch (a) {
     case 'fill': { const i = $('#hero-in'); i.value = d.text; i.focus(); i.setSelectionRange(i.value.length, i.value.length); break; }
     case 'say': userSend(d.text); break;
-    case 'newchat': newChat(''); ensureIntro(); renderMsgs('init'); break;
+    case 'newchat': newChat(''); ensureIntro(); renderMsgs('init'); CHAT_HOOKS.forEach(f => f()); break;
     case 'cook': { const mi = d.mi != null ? S.convo[+d.mi] : null; openCook(d.id, mi && mi.ctx ? mi.ctx : {}); break; }
     case 'offer': { const f = S.offers.find(x => x.id === d.id); if (f) openCook(f.cookId, { off: f.off, meal: f.meal, people: f.people }, f.id); break; }
     case 'close': closeSheet(); break;
@@ -597,7 +625,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.bind === 'area') { S.area = t.value; save(); document.querySelectorAll('[data-bind=area]').forEach(s => s.value = S.area); if (cur !== 'chat') rerender(); }
+  if (t.dataset.bind === 'area') { S.area = t.value; S.loc = null; save(); document.querySelectorAll('[data-bind=area]').forEach(s => s.value = S.area); if (cur !== 'chat') rerender(); }
   else if (t.dataset.bind === 'cookview') { S.cookView = t.value; save(); rerender(); }
   else if (t.id === 'sh-off') { SH.off = +t.value; renderSheet(); }
   else if (t.id === 'sh-meal') { SH.meal = t.value; suggest(); renderSheet(); }
@@ -621,9 +649,16 @@ document.addEventListener('submit', e => {
     S.joined = { name, mobile: mob, area: $('#jf-area').value, cap: $('#jf-cap').value, cuisines: [...S.jf.cuisines], meals: [...S.jf.meals] }; save(); rerender(); window.scrollTo({ top: 0 });
   }
 });
+/* an image that fails to load is replaced by a drawn plate (cook photos, dishes) or the cook's initials (profile pictures) */
+document.addEventListener('error', e => {
+  const i = e.target; if (!i || i.tagName !== 'IMG' || !i.dataset.fb) return;
+  const c = cook(i.dataset.cid); if (!c) return;
+  if (i.dataset.fb === 'plate') i.outerHTML = plate(c);
+  else i.outerHTML = `<span class="${i.className} mono" role="img" aria-label="${esc(c.name)}">${esc(initials(c))}</span>`;
+}, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (SH) closeSheet(); else if (PP.open) { PP.open = false; renderProto(); } } });
 window.addEventListener('hashchange', route);
 window.addEventListener('scroll', onScroll, { passive: true });
 
-/* ===== 12. Start ===== */
-route();
+/* ===== 12. Start =====
+   boot.js loads data/cooks.json and then calls route(). */

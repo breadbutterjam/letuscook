@@ -1,0 +1,754 @@
+{
+ "_note": "Sample data. photo/avatar/menu[].photo are paths (or URLs) to image files. lat/lng are deliberately approximate. signature = the dish shown on the map preview (optional, defaults to the first menu item).",
+ "cooks": [
+  {
+   "id": "sunita",
+   "name": "Sunita Sharma",
+   "kitchen": "Sunita's Kitchen",
+   "cuisine": "Punjabi",
+   "cu": [
+    "punjabi"
+   ],
+   "area": "Sector 62",
+   "lat": 28.6295,
+   "lng": 77.3665,
+   "diet": "veg",
+   "tags": [
+    "Pure veg"
+   ],
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "cap": 20,
+   "rating": 4.8,
+   "photo": "images/cooks/sunita.svg",
+   "avatar": "images/avatars/sunita.svg",
+   "about": "Cooking for a family of six for thirty years. Slow-cooked dal makhani, fresh rotis and paneer set at home.",
+   "menu": [
+    {
+     "id": "dm",
+     "name": "Dal makhani thali",
+     "desc": "Dal makhani, jeera rice, 2 rotis, salad",
+     "price": 220,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/sunita-dm.svg"
+    },
+    {
+     "id": "rc",
+     "name": "Rajma chawal",
+     "desc": "Rajma, steamed rice, onion salad",
+     "price": 160,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/sunita-rc.svg"
+    },
+    {
+     "id": "pb",
+     "name": "Paneer butter masala combo",
+     "desc": "Paneer butter masala, 2 rotis, rice",
+     "price": 240,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/sunita-pb.svg"
+    },
+    {
+     "id": "ap",
+     "name": "Aloo paratha (2) with curd",
+     "desc": "Stuffed parathas, curd, pickle",
+     "price": 110,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/sunita-ap.svg"
+    },
+    {
+     "id": "ck",
+     "name": "Chole kulche",
+     "desc": "Spiced chole, two kulche, onions",
+     "price": 130,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/sunita-ck.svg"
+    }
+   ],
+   "pal": [
+    "#f4d9a8",
+    "#d9822b",
+    "#8a3b12",
+    "#e8b04a"
+   ],
+   "signature": "Dal makhani thali"
+  },
+  {
+   "id": "meena",
+   "name": "Meena Iyer",
+   "kitchen": "Amma's Tiffin",
+   "cuisine": "Tamil",
+   "cu": [
+    "south"
+   ],
+   "area": "Sector 63",
+   "lat": 28.6205,
+   "lng": 77.3795,
+   "diet": "veg",
+   "tags": [
+    "Pure veg"
+   ],
+   "meals": [
+    "breakfast",
+    "lunch"
+   ],
+   "cap": 12,
+   "rating": 4.9,
+   "photo": "images/cooks/meena.svg",
+   "avatar": "images/avatars/meena.svg",
+   "about": "Home-style Tamil breakfast and lunch from a Chennai family recipe book. Fresh batter every morning.",
+   "menu": [
+    {
+     "id": "idl",
+     "name": "Idli sambar (4)",
+     "desc": "Steamed idlis, sambar, two chutneys",
+     "price": 90,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/meena-idl.svg"
+    },
+    {
+     "id": "mdo",
+     "name": "Masala dosa",
+     "desc": "Crisp dosa, potato masala, sambar, chutney",
+     "price": 120,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/meena-mdo.svg"
+    },
+    {
+     "id": "cr",
+     "name": "Curd rice meal",
+     "desc": "Curd rice, pickle, poriyal, papad",
+     "price": 150,
+     "serves": 1,
+     "meals": [
+      "lunch"
+     ],
+     "photo": "images/dishes/meena-cr.svg"
+    },
+    {
+     "id": "sr",
+     "name": "Sambar rice meal",
+     "desc": "Sambar rice, two poriyals, rasam, papad",
+     "price": 170,
+     "serves": 1,
+     "meals": [
+      "lunch"
+     ],
+     "photo": "images/dishes/meena-sr.svg"
+    }
+   ],
+   "pal": [
+    "#cfe6c2",
+    "#5f9a3e",
+    "#e6b93a",
+    "#f0efe2"
+   ],
+   "signature": "Idli sambar (4)"
+  },
+  {
+   "id": "rukhsana",
+   "name": "Rukhsana Khan",
+   "kitchen": "Rukhsana's Dastarkhwan",
+   "cuisine": "Awadhi",
+   "cu": [
+    "awadhi",
+    "biryani"
+   ],
+   "area": "Sector 50",
+   "lat": 28.5745,
+   "lng": 77.364,
+   "diet": "nonveg",
+   "tags": [
+    "Non-veg"
+   ],
+   "meals": [
+    "lunch",
+    "dinner"
+   ],
+   "cap": 40,
+   "rating": 4.7,
+   "photo": "images/cooks/rukhsana.svg",
+   "avatar": "images/avatars/rukhsana.svg",
+   "about": "Dum biryani and slow korma the way her family in Lucknow makes them. Cooks for parties of up to forty.",
+   "menu": [
+    {
+     "id": "cb",
+     "name": "Chicken biryani",
+     "desc": "Dum biryani, raita, salan",
+     "price": 280,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/rukhsana-cb.svg"
+    },
+    {
+     "id": "vb",
+     "name": "Veg biryani",
+     "desc": "Dum veg biryani, raita, salan",
+     "price": 220,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/rukhsana-vb.svg"
+    },
+    {
+     "id": "mk",
+     "name": "Mutton korma with sheermal (2)",
+     "desc": "Slow-cooked korma, two sheermal",
+     "price": 380,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/rukhsana-mk.svg"
+    },
+    {
+     "id": "pt",
+     "name": "Biryani party tray (serves 10)",
+     "desc": "Chicken or veg dum biryani, raita, salan",
+     "price": 2600,
+     "serves": 10,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/rukhsana-pt.svg"
+    }
+   ],
+   "pal": [
+    "#e9cfc2",
+    "#a8431f",
+    "#d8a24a",
+    "#6d2b17"
+   ],
+   "signature": "Chicken biryani"
+  },
+  {
+   "id": "kamla",
+   "name": "Kamla Devi",
+   "kitchen": "Kamla's Rasoi",
+   "cuisine": "Ghar ka khana",
+   "cu": [
+    "homestyle"
+   ],
+   "area": "Sector 71",
+   "lat": 28.5865,
+   "lng": 77.3905,
+   "diet": "veg",
+   "tags": [
+    "Pure veg"
+   ],
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "cap": 15,
+   "rating": 4.6,
+   "photo": "images/cooks/kamla.svg",
+   "avatar": "images/avatars/kamla.svg",
+   "about": "Everyday food from a UP and Bihar kitchen: simple dal, seasonal sabzi, rotis off the tawa.",
+   "menu": [
+    {
+     "id": "dt",
+     "name": "Dal, sabzi, roti, rice thali",
+     "desc": "Seasonal sabzi, dal tadka, 3 rotis, rice",
+     "price": 130,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/kamla-dt.svg"
+    },
+    {
+     "id": "lc",
+     "name": "Litti chokha (3)",
+     "desc": "Sattu litti, baingan chokha, chutney",
+     "price": 150,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/kamla-lc.svg"
+    },
+    {
+     "id": "ps",
+     "name": "Poori sabzi",
+     "desc": "Four pooris, aloo sabzi, halwa",
+     "price": 90,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/kamla-ps.svg"
+    }
+   ],
+   "pal": [
+    "#f0e0b8",
+    "#7a8f2f",
+    "#c8742a",
+    "#b0522a"
+   ],
+   "signature": "Dal, sabzi, roti, rice thali"
+  },
+  {
+   "id": "priya",
+   "name": "Priya Shah",
+   "kitchen": "Priya's Satvik Kitchen",
+   "cuisine": "Gujarati, Jain",
+   "cu": [
+    "gujarati"
+   ],
+   "area": "Sector 52",
+   "lat": 28.5895,
+   "lng": 77.359,
+   "diet": "veg",
+   "tags": [
+    "Pure veg",
+    "Jain"
+   ],
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "cap": 12,
+   "rating": 4.8,
+   "photo": "images/cooks/priya.svg",
+   "avatar": "images/avatars/priya.svg",
+   "about": "Gujarati thalis made without onion or garlic, with a separate Jain-only kitchen setup.",
+   "menu": [
+    {
+     "id": "gt",
+     "name": "Gujarati thali (Jain)",
+     "desc": "Dal, kadhi, 2 sabzis, rotli, rice, sweet",
+     "price": 240,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/priya-gt.svg"
+    },
+    {
+     "id": "kk",
+     "name": "Khichdi kadhi",
+     "desc": "Moong dal khichdi, kadhi, papad",
+     "price": 180,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/priya-kk.svg"
+    },
+    {
+     "id": "th",
+     "name": "Thepla with chhunda and curd",
+     "desc": "Methi thepla (4), chhunda, curd",
+     "price": 110,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/priya-th.svg"
+    }
+   ],
+   "pal": [
+    "#e5dcf0",
+    "#8a5fb0",
+    "#e0a93d",
+    "#c75b7a"
+   ],
+   "signature": "Gujarati thali (Jain)"
+  },
+  {
+   "id": "ananya",
+   "name": "Ananya Rao",
+   "kitchen": "Green Bowl by Ananya",
+   "cuisine": "Healthy",
+   "cu": [
+    "healthy"
+   ],
+   "area": "Sector 76",
+   "lat": 28.569,
+   "lng": 77.387,
+   "diet": "veg",
+   "tags": [
+    "Pure veg"
+   ],
+   "meals": [
+    "breakfast",
+    "lunch"
+   ],
+   "cap": 10,
+   "rating": 4.7,
+   "photo": "images/cooks/ananya.svg",
+   "avatar": "images/avatars/ananya.svg",
+   "about": "Light, high-protein bowls and millet breakfasts. Less oil, more vegetables, made in small batches.",
+   "menu": [
+    {
+     "id": "qb",
+     "name": "Quinoa power bowl",
+     "desc": "Quinoa, roasted veg, chickpeas, tahini",
+     "price": 220,
+     "serves": 1,
+     "meals": [
+      "lunch"
+     ],
+     "photo": "images/dishes/ananya-qb.svg"
+    },
+    {
+     "id": "pp",
+     "name": "Grilled paneer salad bowl",
+     "desc": "Paneer, greens, seeds, lemon dressing",
+     "price": 250,
+     "serves": 1,
+     "meals": [
+      "lunch"
+     ],
+     "photo": "images/dishes/ananya-pp.svg"
+    },
+    {
+     "id": "mu",
+     "name": "Millet upma",
+     "desc": "Foxtail millet upma, coconut chutney",
+     "price": 140,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/ananya-mu.svg"
+    },
+    {
+     "id": "oo",
+     "name": "Overnight oats",
+     "desc": "Oats, chia, fruit, almond milk",
+     "price": 130,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/ananya-oo.svg"
+    }
+   ],
+   "pal": [
+    "#d6ebe0",
+    "#3f8f6a",
+    "#e3b54a",
+    "#8fc16a"
+   ],
+   "signature": "Quinoa power bowl"
+  },
+  {
+   "id": "mitali",
+   "name": "Mitali Sen",
+   "kitchen": "Mitali's Bengali Rasoi",
+   "cuisine": "Bengali",
+   "cu": [
+    "bengali"
+   ],
+   "area": "Indirapuram",
+   "lat": 28.6415,
+   "lng": 77.3705,
+   "diet": "nonveg",
+   "tags": [
+    "Non-veg"
+   ],
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "cap": 15,
+   "rating": 4.7,
+   "photo": "images/cooks/mitali.svg",
+   "avatar": "images/avatars/mitali.svg",
+   "about": "Fish curries, light dals and luchi on Sunday mornings, made the way her grandmother in Kolkata did.",
+   "menu": [
+    {
+     "id": "mj",
+     "name": "Machher jhol meal",
+     "desc": "Fish curry, rice, dal, bhaja",
+     "price": 260,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/mitali-mj.svg"
+    },
+    {
+     "id": "bt",
+     "name": "Bengali veg thali",
+     "desc": "Shukto, dal, aloo posto, rice, chutney",
+     "price": 200,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/mitali-bt.svg"
+    },
+    {
+     "id": "lu",
+     "name": "Luchi aloor dum (4)",
+     "desc": "Four luchis with spiced potato curry",
+     "price": 120,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/mitali-lu.svg"
+    }
+   ],
+   "pal": [
+    "#d9e6f2",
+    "#2f6d9a",
+    "#e3a72f",
+    "#c8641c"
+   ],
+   "signature": "Machher jhol meal"
+  },
+  {
+   "id": "sneha",
+   "name": "Sneha Kulkarni",
+   "kitchen": "Sneha's Maharashtrian Thali",
+   "cuisine": "Maharashtrian",
+   "cu": [
+    "maharashtrian"
+   ],
+   "area": "Sector 62",
+   "lat": 28.624,
+   "lng": 77.36,
+   "diet": "veg",
+   "tags": [
+    "Pure veg"
+   ],
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "cap": 12,
+   "rating": 4.6,
+   "photo": "images/cooks/sneha.svg",
+   "avatar": "images/avatars/sneha.svg",
+   "about": "Pithla bhakri, usal and misal with a freshly ground masala made every week.",
+   "menu": [
+    {
+     "id": "pb",
+     "name": "Pithla bhakri thali",
+     "desc": "Pithla, bhakri, thecha, rice, koshimbir",
+     "price": 190,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/sneha-pb.svg"
+    },
+    {
+     "id": "mp",
+     "name": "Misal pav",
+     "desc": "Spicy sprouts misal, two pav, farsan",
+     "price": 110,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/sneha-mp.svg"
+    },
+    {
+     "id": "sk",
+     "name": "Sabudana khichdi",
+     "desc": "Peanut sabudana khichdi, curd",
+     "price": 100,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/sneha-sk.svg"
+    }
+   ],
+   "pal": [
+    "#f6dccb",
+    "#b23a1a",
+    "#e3a72f",
+    "#6a8f3a"
+   ],
+   "signature": "Pithla bhakri thali"
+  },
+  {
+   "id": "gurpreet",
+   "name": "Gurpreet Kaur",
+   "kitchen": "Gurpreet's Dhaba Kitchen",
+   "cuisine": "Punjabi",
+   "cu": [
+    "punjabi"
+   ],
+   "area": "Vaishali",
+   "lat": 28.6475,
+   "lng": 77.3425,
+   "diet": "nonveg",
+   "tags": [
+    "Non-veg"
+   ],
+   "meals": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "cap": 30,
+   "rating": 4.5,
+   "photo": "images/cooks/gurpreet.svg",
+   "avatar": "images/avatars/gurpreet.svg",
+   "about": "Dhaba-style Punjabi food in generous portions, from tandoor breads to butter chicken.",
+   "menu": [
+    {
+     "id": "bc",
+     "name": "Butter chicken with 2 naan",
+     "desc": "Butter chicken, two naan, onion salad",
+     "price": 320,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/gurpreet-bc.svg"
+    },
+    {
+     "id": "dt",
+     "name": "Dal tadka rice",
+     "desc": "Yellow dal tadka, jeera rice, pickle",
+     "price": 150,
+     "serves": 1,
+     "meals": [
+      "lunch",
+      "dinner"
+     ],
+     "photo": "images/dishes/gurpreet-dt.svg"
+    },
+    {
+     "id": "ak",
+     "name": "Amritsari kulcha with chole",
+     "desc": "Two stuffed kulche, chole, chutney",
+     "price": 140,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/gurpreet-ak.svg"
+    }
+   ],
+   "pal": [
+    "#f3d6c0",
+    "#c0392b",
+    "#e3a72f",
+    "#7a4a1a"
+   ],
+   "signature": "Butter chicken with 2 naan"
+  },
+  {
+   "id": "lakshmi",
+   "name": "Lakshmi Nair",
+   "kitchen": "Lakshmi's Kerala Meals",
+   "cuisine": "Kerala",
+   "cu": [
+    "south"
+   ],
+   "area": "Sector 71",
+   "lat": 28.59,
+   "lng": 77.384,
+   "diet": "nonveg",
+   "tags": [
+    "Non-veg"
+   ],
+   "meals": [
+    "breakfast",
+    "lunch"
+   ],
+   "cap": 12,
+   "rating": 4.8,
+   "photo": "images/cooks/lakshmi.svg",
+   "avatar": "images/avatars/lakshmi.svg",
+   "about": "Coconut-rich Kerala meals with fish curry, and appam and stew for breakfast.",
+   "menu": [
+    {
+     "id": "km",
+     "name": "Kerala meal with fish curry",
+     "desc": "Red rice, fish curry, thoran, pachadi, pappadam",
+     "price": 240,
+     "serves": 1,
+     "meals": [
+      "lunch"
+     ],
+     "photo": "images/dishes/lakshmi-km.svg"
+    },
+    {
+     "id": "ap",
+     "name": "Appam with veg stew (3)",
+     "desc": "Three lacy appams, coconut milk stew",
+     "price": 150,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/lakshmi-ap.svg"
+    },
+    {
+     "id": "pk",
+     "name": "Puttu and kadala curry",
+     "desc": "Steamed puttu, black chickpea curry",
+     "price": 130,
+     "serves": 1,
+     "meals": [
+      "breakfast"
+     ],
+     "photo": "images/dishes/lakshmi-pk.svg"
+    }
+   ],
+   "pal": [
+    "#d4ead8",
+    "#2f7d4f",
+    "#e3a72f",
+    "#c8641c"
+   ],
+   "signature": "Kerala meal with fish curry"
+  }
+ ]
+}
